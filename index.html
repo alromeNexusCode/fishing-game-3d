@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐟 لعبة الصيد الذكية ثلاثية الأبعاد - 3D Smart Fishing Game</title>
+    
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <!-- Arabic Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700&family=Cairo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTE2IDJMMjIgMTBWMTZMMjIgMjJMMTYgMjBMMTAgMjBMMTAgMTZMMiAxMFY4TDEwIDJIMTYgWiIgZmlsbD0iIzAwNUM5NyIvPgo8cGF0aCBkPSJNMTYgMTRDMTEuNTggMTQgOCAxMC4xIDggOUM4IDcuOSAxMi4xOSA0IDE2IDRDMjAuOSAzIDMwIDEuNiAzMCA5UzIwLjkgMTQgMTYgMTRaIiBmaWxsPSIjOEZEMjY2Ii8+CjxjaXJjbGUgY3g9IjE2IiBjeT0iMTAiIHI9IjIiIGZpbGw9IiMwMDAiLz4KPC9zdmc+">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-fish"></div>
+            <h2>🎣 جاري تحميل اللعبة ثلاثية الأبعاد...</h2>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game UI -->
+    <div id="gameUI" class="game-ui hidden">
+        <!-- Score & Timer -->
+        <div class="hud-top">
+            <div class="hud-item">
+                <div class="hud-icon">⏰</div>
+                <div class="hud-text">
+                    <div class="hud-label">الوقت</div>
+                    <div class="hud-value" id="timer">60</div>
+                </div>
+            </div>
+            
+            <div class="hud-item">
+                <div class="hud-icon">🏆</div>
+                <div class="hud-text">
+                    <div class="hud-label">النقاط</div>
+                    <div class="hud-value" id="score">0</div>
+                </div>
+            </div>
+            
+            <div class="hud-item">
+                <div class="hud-icon">🐟</div>
+                <div class="hud-text">
+                    <div class="hud-label">سمكات</div>
+                    <div class="hud-value" id="fishCaught">0</div>
+                </div>
+            </div>
+            
+            <div class="hud-item">
+                <div class="hud-icon">🌟</div>
+                <div class="hud-text">
+                    <div class="hud-label">أفضل</div>
+                    <div class="hud-value" id="highScore">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Water Surface Indicator -->
+        <div class="water-surface-indicator">
+            <div class="water-line"></div>
+            <div class="water-label">سطح الماء 🌊</div>
+        </div>
+
+        <!-- Controls Help -->
+        <div class="controls-hint">
+            <div class="control-item">
+                <span class="control-key">مسطرة المسافة</span>
+                <span class="control-desc">اضغط للصيد 🐟</span>
+            </div>
+            <div class="control-item">
+                <span class="control-key">الفأرة</span>
+                <span class="control-desc">تحديد زاوية الصيد</span>
+            </div>
+            <div class="control-item">
+                <span class="control-key">← →</span>
+                <span class="control-desc">دوران القارب</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Start Screen -->
+    <div id="startScreen" class="start-screen">
+        <div class="start-content">
+            <div class="game-title-3d">
+                <h1>🎣 لعبة الصيد الذكية ثلاثية الأبعاد</h1>
+                <h2>🐟 Smart 3D Fishing Game</h2>
+                <p class="game-subtitle">السمكة ذكية جداً وتحاول خداعك! 🧠</p>
+            </div>
+            
+            <div class="game-features">
+                <div class="feature">
+                    <div class="feature-icon">🌊</div>
+                    <span>بيئة ثلاثية الأبعاد مذهلة</span>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🤖</div>
+                    <span>ذكاء اصطناعي للأسماك</span>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🎵</div>
+                    <span>أصوات ثلاثية الأبعاد</span>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">⚡</div>
+                    <span>تأثيرات بصرية متقدمة</span>
+                </div>
+            </div>
+            
+            <div class="game-instructions">
+                <h3>🎯 كيفية اللعب:</h3>
+                <p>🔸 استخدم الفأرة لتحديد زاوية الصيد</p>
+                <p>🔸 اضغط مسطرة المسافة للصيد</p>
+                <p>🔸 السمكة ذكية جداً - ستنقر الطعم وتهرب!</p>
+                <p>🔸 اضغط في اللحظة المناسبة لإم級تها</p>
+            </div>
+            
+            <button id="startBtn" class="start-button">🚀 ابدأ اللعب</button>
+        </div>
+    </div>
+
+    <!-- Results Modal -->
+    <div id="resultsModal" class="results-modal hidden">
+        <div class="modal-content">
+            <div class="result-header">
+                <div class="result-icon" id="resultIcon">🎉</div>
+                <h2 id="resultTitle">ممتاز!</h2>
+            </div>
+            
+            <div class="result-stats">
+                <div class="stat-item">
+                    <div class="stat-label">النقاط النهائية</div>
+                    <div class="stat-value" id="finalScore">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">أفضل رقم قياسي</div>
+                    <div class="stat-value" id="bestScore">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">عدد السمكات</div>
+                    <div class="stat-value" id="fishCount">0</div>
+                </div>
+            </div>
+            
+            <div class="modal-buttons">
+                <button id="restartBtn" class="restart-button">🔄 لعب مرة أخرى</button>
+                <button id="menuBtn" class="menu-button">🏠 القائمة الرئيسية</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages Container -->
+    <div id="messagesContainer" class="messages-container"></div>
+
+    <!-- 3D Scene Container -->
+    <div id="sceneContainer" class="scene-container"></div>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
